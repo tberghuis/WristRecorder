@@ -1,0 +1,152 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="dev.zraken.quicknotes.diagnostic"
+4    android:versionCode="1"
+5    android:versionName="1.0-diag" >
+6
+7    <uses-sdk
+7-->INJECTED
+8        android:minSdkVersion="28"
+8-->INJECTED
+9        android:targetSdkVersion="36" />
+9-->INJECTED
+10
+11    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+11-->/home/ubuntu/aai-1/watch-transcribe/WristRecorder/diagnostic/src/main/AndroidManifest.xml:4:5-71
+11-->/home/ubuntu/aai-1/watch-transcribe/WristRecorder/diagnostic/src/main/AndroidManifest.xml:4:22-68
+12
+13    <uses-feature android:name="android.hardware.type.watch" />
+13-->/home/ubuntu/aai-1/watch-transcribe/WristRecorder/diagnostic/src/main/AndroidManifest.xml:6:5-64
+13-->/home/ubuntu/aai-1/watch-transcribe/WristRecorder/diagnostic/src/main/AndroidManifest.xml:6:19-61
+14
+15    <!-- Discoverability of recognition services on API 30+ -->
+16    <queries>
+16-->/home/ubuntu/aai-1/watch-transcribe/WristRecorder/diagnostic/src/main/AndroidManifest.xml:9:5-16:15
+17        <intent>
+17-->/home/ubuntu/aai-1/watch-transcribe/WristRecorder/diagnostic/src/main/AndroidManifest.xml:10:9-12:18
+18            <action android:name="android.speech.RecognitionService" />
+18-->/home/ubuntu/aai-1/watch-transcribe/WristRecorder/diagnostic/src/main/AndroidManifest.xml:11:13-72
+18-->/home/ubuntu/aai-1/watch-transcribe/WristRecorder/diagnostic/src/main/AndroidManifest.xml:11:21-69
+19        </intent>
+20        <intent>
+20-->/home/ubuntu/aai-1/watch-transcribe/WristRecorder/diagnostic/src/main/AndroidManifest.xml:13:9-15:18
+21            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+21-->/home/ubuntu/aai-1/watch-transcribe/WristRecorder/diagnostic/src/main/AndroidManifest.xml:14:13-77
+21-->/home/ubuntu/aai-1/watch-transcribe/WristRecorder/diagnostic/src/main/AndroidManifest.xml:14:21-74
+22        </intent>
+23    </queries>
+24
+25    <permission
+25-->[androidx.core:core:1.19.1] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3197133bbbe81c369a721e90368e767/transformed/core-1.19.1/AndroidManifest.xml:22:5-24:47
+26        android:name="dev.zraken.quicknotes.diagnostic.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+26-->[androidx.core:core:1.19.1] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3197133bbbe81c369a721e90368e767/transformed/core-1.19.1/AndroidManifest.xml:23:9-81
+27        android:protectionLevel="signature" />
+27-->[androidx.core:core:1.19.1] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3197133bbbe81c369a721e90368e767/transformed/core-1.19.1/AndroidManifest.xml:24:9-44
+28
+29    <uses-permission android:name="dev.zraken.quicknotes.diagnostic.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+29-->[androidx.core:core:1.19.1] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3197133bbbe81c369a721e90368e767/transformed/core-1.19.1/AndroidManifest.xml:26:5-97
+29-->[androidx.core:core:1.19.1] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3197133bbbe81c369a721e90368e767/transformed/core-1.19.1/AndroidManifest.xml:26:22-94
+30
+31    <application
+31-->/home/ubuntu/aai-1/watch-transcribe/WristRecorder/diagnostic/src/main/AndroidManifest.xml:18:5-40:19
+32        android:allowBackup="false"
+32-->/home/ubuntu/aai-1/watch-transcribe/WristRecorder/diagnostic/src/main/AndroidManifest.xml:19:9-36
+33        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+33-->[androidx.core:core:1.19.1] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3197133bbbe81c369a721e90368e767/transformed/core-1.19.1/AndroidManifest.xml:28:18-86
+34        android:debuggable="true"
+35        android:extractNativeLibs="false"
+35-->INJECTED
+36        android:icon="@android:drawable/ic_btn_speak_now"
+36-->/home/ubuntu/aai-1/watch-transcribe/WristRecorder/diagnostic/src/main/AndroidManifest.xml:20:9-58
+37        android:label="@string/app_name"
+37-->/home/ubuntu/aai-1/watch-transcribe/WristRecorder/diagnostic/src/main/AndroidManifest.xml:21:9-41
+38        android:theme="@android:style/Theme.DeviceDefault" >
+38-->/home/ubuntu/aai-1/watch-transcribe/WristRecorder/diagnostic/src/main/AndroidManifest.xml:22:9-59
+39        <uses-library
+39-->/home/ubuntu/aai-1/watch-transcribe/WristRecorder/diagnostic/src/main/AndroidManifest.xml:24:9-26:39
+40            android:name="com.google.android.wearable"
+40-->/home/ubuntu/aai-1/watch-transcribe/WristRecorder/diagnostic/src/main/AndroidManifest.xml:25:13-55
+41            android:required="true" />
+41-->/home/ubuntu/aai-1/watch-transcribe/WristRecorder/diagnostic/src/main/AndroidManifest.xml:26:13-36
+42
+43        <meta-data
+43-->/home/ubuntu/aai-1/watch-transcribe/WristRecorder/diagnostic/src/main/AndroidManifest.xml:28:9-30:36
+44            android:name="com.google.android.wearable.standalone"
+44-->/home/ubuntu/aai-1/watch-transcribe/WristRecorder/diagnostic/src/main/AndroidManifest.xml:29:13-66
+45            android:value="true" />
+45-->/home/ubuntu/aai-1/watch-transcribe/WristRecorder/diagnostic/src/main/AndroidManifest.xml:30:13-33
+46
+47        <activity
+47-->/home/ubuntu/aai-1/watch-transcribe/WristRecorder/diagnostic/src/main/AndroidManifest.xml:32:9-39:20
+48            android:name="dev.zraken.quicknotes.diagnostic.DiagnosticActivity"
+48-->/home/ubuntu/aai-1/watch-transcribe/WristRecorder/diagnostic/src/main/AndroidManifest.xml:33:13-47
+49            android:exported="true" >
+49-->/home/ubuntu/aai-1/watch-transcribe/WristRecorder/diagnostic/src/main/AndroidManifest.xml:34:13-36
+50            <intent-filter>
+50-->/home/ubuntu/aai-1/watch-transcribe/WristRecorder/diagnostic/src/main/AndroidManifest.xml:35:13-38:29
+51                <action android:name="android.intent.action.MAIN" />
+51-->/home/ubuntu/aai-1/watch-transcribe/WristRecorder/diagnostic/src/main/AndroidManifest.xml:36:17-69
+51-->/home/ubuntu/aai-1/watch-transcribe/WristRecorder/diagnostic/src/main/AndroidManifest.xml:36:25-66
+52
+53                <category android:name="android.intent.category.LAUNCHER" />
+53-->/home/ubuntu/aai-1/watch-transcribe/WristRecorder/diagnostic/src/main/AndroidManifest.xml:37:17-77
+53-->/home/ubuntu/aai-1/watch-transcribe/WristRecorder/diagnostic/src/main/AndroidManifest.xml:37:27-74
+54            </intent-filter>
+55        </activity>
+56
+57        <provider
+57-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3f5f5f5dc9afbe055eee4ef702fcea5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:24:9-32:20
+58            android:name="androidx.startup.InitializationProvider"
+58-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3f5f5f5dc9afbe055eee4ef702fcea5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:25:13-67
+59            android:authorities="dev.zraken.quicknotes.diagnostic.androidx-startup"
+59-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3f5f5f5dc9afbe055eee4ef702fcea5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:26:13-68
+60            android:exported="false" >
+60-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3f5f5f5dc9afbe055eee4ef702fcea5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:27:13-37
+61            <meta-data
+61-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3f5f5f5dc9afbe055eee4ef702fcea5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:29:13-31:52
+62                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+62-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3f5f5f5dc9afbe055eee4ef702fcea5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:30:17-85
+63                android:value="androidx.startup" />
+63-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3f5f5f5dc9afbe055eee4ef702fcea5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:31:17-49
+64        </provider>
+65
+66        <receiver
+66-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3f5f5f5dc9afbe055eee4ef702fcea5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:34:9-52:20
+67            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+67-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3f5f5f5dc9afbe055eee4ef702fcea5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:35:13-76
+68            android:directBootAware="false"
+68-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3f5f5f5dc9afbe055eee4ef702fcea5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:36:13-44
+69            android:enabled="true"
+69-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3f5f5f5dc9afbe055eee4ef702fcea5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:37:13-35
+70            android:exported="true"
+70-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3f5f5f5dc9afbe055eee4ef702fcea5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:38:13-36
+71            android:permission="android.permission.DUMP" >
+71-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3f5f5f5dc9afbe055eee4ef702fcea5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:39:13-57
+72            <intent-filter>
+72-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3f5f5f5dc9afbe055eee4ef702fcea5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:40:13-42:29
+73                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+73-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3f5f5f5dc9afbe055eee4ef702fcea5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:17-91
+73-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3f5f5f5dc9afbe055eee4ef702fcea5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:25-88
+74            </intent-filter>
+75            <intent-filter>
+75-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3f5f5f5dc9afbe055eee4ef702fcea5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:43:13-45:29
+76                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+76-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3f5f5f5dc9afbe055eee4ef702fcea5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:17-85
+76-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3f5f5f5dc9afbe055eee4ef702fcea5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:25-82
+77            </intent-filter>
+78            <intent-filter>
+78-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3f5f5f5dc9afbe055eee4ef702fcea5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:46:13-48:29
+79                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+79-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3f5f5f5dc9afbe055eee4ef702fcea5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:17-88
+79-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3f5f5f5dc9afbe055eee4ef702fcea5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:25-85
+80            </intent-filter>
+81            <intent-filter>
+81-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3f5f5f5dc9afbe055eee4ef702fcea5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:49:13-51:29
+82                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+82-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3f5f5f5dc9afbe055eee4ef702fcea5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:17-95
+82-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.8.2/transforms/c3f5f5f5dc9afbe055eee4ef702fcea5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:25-92
+83            </intent-filter>
+84        </receiver>
+85    </application>
+86
+87</manifest>

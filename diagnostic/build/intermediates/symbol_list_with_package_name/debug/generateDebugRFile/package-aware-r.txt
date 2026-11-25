@@ -1,0 +1,2 @@
+dev.zraken.quicknotes.diagnostic
+string app_name

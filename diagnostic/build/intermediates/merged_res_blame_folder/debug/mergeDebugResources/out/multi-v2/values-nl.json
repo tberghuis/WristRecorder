@@ -1,0 +1,19 @@
+{
+    "logs": [
+        {
+            "outputFile": "dev.zraken.quicknotes.diagnostic-mergeDebugResources-10:/values-nl/values-nl.xml",
+            "map": [
+                {
+                    "source": "/home/ubuntu/.gradle/caches/9.8.2/transforms/c3197133bbbe81c369a721e90368e767/transformed/core-1.19.1/res/values-nl/values-nl.xml",
+                    "from": {
+                        "startLines": "2,3,4,5,6,7,8,9",
+                        "startColumns": "4,4,4,4,4,4,4,4",
+                        "startOffsets": "55,157,259,359,459,566,670,789",
+                        "endColumns": "101,101,99,99,106,103,118,100",
+                        "endOffsets": "152,254,354,454,561,665,784,885"
+                    }
+                }
+            ]
+        }
+    ]
+}
