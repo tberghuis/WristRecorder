@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Declared on the phone side too, so the watch can find reachable phones with the
+         Quick Notes companion via CapabilityClient. -->
+    <string-array name="android_wear_capabilities" translatable="false" tools:ignore="UnusedResources">
+        <item>quicknotes</item>
+    </string-array>
+</resources>

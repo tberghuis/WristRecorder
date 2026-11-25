@@ -8,11 +8,13 @@ android {
   compileSdk = 37
 
   defaultConfig {
-    applicationId = "dev.tberghuis.wristrecorder"
+    // Quick Notes fork: new applicationId so this coexists with the original
+    // WristRecorder companion on the same phone.
+    applicationId = "dev.zraken.quicknotes"
     minSdk = 31
     targetSdk = 36
-    versionCode = 10035
-    versionName = "1.16.0-mobile"
+    versionCode = 20001
+    versionName = "2.0.0-quicknotes-mobile"
 
     manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher"
 
@@ -71,10 +73,6 @@ dependencies {
   implementation(libs.androidx.work.ktx)
 
   implementation(libs.androidx.compose.material.iconsExtended)
-
-
-  implementation(libs.androidx.media3.exoplayer)
-
 
 
   implementation(libs.androidx.lifecycle.runtime.compose)

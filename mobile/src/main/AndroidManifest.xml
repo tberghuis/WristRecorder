@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Quick Notes: INTERNET is needed only for Telegram destination delivery. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:name=".MobileApplication"
         android:allowBackup="true"
@@ -39,14 +42,16 @@
             </intent-filter>
         </activity>
 
+        <!-- Text-only note receiver. No CHANNEL_EVENT service: audio channels from the
+             upstream app were removed entirely. -->
         <service
-            android:name=".ChannelClientListenerService"
+            android:name=".WatchNotesService"
             android:exported="true">
             <intent-filter>
-                <action android:name="com.google.android.gms.wearable.CHANNEL_EVENT" />
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
                 <data
                     android:host="*"
-                    android:pathPrefix="/sendzip"
+                    android:pathPrefix="/note"
                     android:scheme="wear" />
             </intent-filter>
         </service>
