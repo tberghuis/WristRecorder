@@ -8,11 +8,13 @@ android {
   compileSdk = 37
 
   defaultConfig {
-    applicationId = "dev.tberghuis.wristrecorder"
+    // Quick Notes fork: new applicationId so this coexists with the original
+    // WristRecorder (dev.tberghuis.wristrecorder) on the same watch.
+    applicationId = "dev.zraken.quicknotes"
     minSdk = 28
     targetSdk = 36
-    versionCode = 35
-    versionName = "1.16.0-wear"
+    versionCode = 20001
+    versionName = "2.0.0-quicknotes-wear"
 
     manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher"
 
@@ -64,33 +66,21 @@ dependencies {
 
   androidTestImplementation(platform(libs.androidx.compose.bom))
 
+  // Quick Notes trim: audio playback (media3), ongoing activity, horologist, navigation,
+  // accompanist and wear-input are no longer used now that the watch only transcribes text.
   implementation(libs.androidx.core.ktx)
   implementation(libs.androidx.activity.compose)
   implementation(libs.androidx.ui)
   implementation(libs.androidx.ui.tooling.preview)
   implementation(libs.compose.foundation)
   implementation(libs.androidx.compose.material.iconsExtended)
-  implementation(libs.androidx.lifecycle.service)
+  implementation(libs.androidx.lifecycle.viewmodel.compose)
   implementation(libs.androidx.compose.material)
   implementation(libs.androidx.compose.foundation)
-  implementation(libs.wear.compose.navigation)
-  implementation(libs.accompanist.permissions)
-  implementation(libs.wear.input)
   implementation(libs.play.services.wearable)
   implementation(libs.kotlinx.coroutines.play.services)
   implementation(libs.androidx.work.ktx)
-  implementation(libs.androidx.wear.ongoing)
-  implementation(libs.horologist.compose.layout)
   implementation(libs.androidx.core.splashscreen)
-
-  // whats the deal???
-//    wearApp(project(":wear"))
-
-  implementation(libs.androidx.media3.session)
-  implementation(libs.androidx.media3.exoplayer)
-
-//  implementation("androidx.media3:media3-ui:1.10.0")
-//  implementation("androidx.media3:media3-common:1.10.0")
 
   implementation(libs.androidx.dataStore.preferences)
   implementation(libs.androidx.datastore.preferences.core)

@@ -2,13 +2,21 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Quick Notes: speech is recognized on the watch and only TEXT leaves the device.
+         No storage permissions, no foreground microphone service, no playback. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <uses-feature android:name="android.hardware.type.watch" />
+
+    <!-- Package visibility for the SpeechRecognizer availability checks -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+    </queries>
 
     <application
         android:name=".MainApplication"
@@ -55,23 +63,17 @@
             </intent-filter>
 
             <intent-filter>
-                <!--                do i even need action???-->
+                <!-- Deep link entry point (used for the button-shortcut path and testing) -->
                 <action android:name="android.intent.action.VIEW" />
 
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data
-                    android:host="wristrecorder"
-                    android:scheme="wristrecorder" />
+                    android:host="quicknotes"
+                    android:scheme="quicknotes" />
             </intent-filter>
         </activity>
-
-        <service
-            android:name=".service.RecordingService"
-            android:enabled="true"
-            android:exported="false"
-            android:foregroundServiceType="microphone" />
 
         <service
             android:name=".service.SyncService"
@@ -80,24 +82,22 @@
                 <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
                 <data
                     android:host="*"
-                    android:pathPrefix="/upload-recordings"
+                    android:pathPrefix="/note-ack"
                     android:scheme="wear" />
             </intent-filter>
             <intent-filter>
                 <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
                 <data
                     android:host="*"
-                    android:pathPrefix="/delete-all-watch"
+                    android:pathPrefix="/config"
                     android:scheme="wear" />
             </intent-filter>
-        </service>
-
-        <service
-            android:name=".service.PlaybackService"
-            android:exported="false"
-            android:foregroundServiceType="mediaPlayback">
             <intent-filter>
-                <action android:name="androidx.media3.session.MediaSessionService" />
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data
+                    android:host="*"
+                    android:pathPrefix="/clear-notes"
+                    android:scheme="wear" />
             </intent-filter>
         </service>
     </application>

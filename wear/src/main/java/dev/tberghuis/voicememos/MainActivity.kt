@@ -1,85 +1,28 @@
 package dev.tberghuis.voicememos
 
-import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.core.util.Consumer
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.wear.compose.material.MaterialTheme
-import androidx.wear.compose.navigation.SwipeDismissableNavHost
-import androidx.wear.compose.navigation.composable
-import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import dev.tberghuis.voicememos.common.logd
-import dev.tberghuis.voicememos.screen.RecordingDetail
-import dev.tberghuis.voicememos.viewmodels.RecordingUiViewModel
+import dev.tberghuis.voicememos.screen.CaptureRoot
 
+/**
+ * Quick Notes: launched from the launcher, the Home-button double-press shortcut, or
+ * `quicknotes://quicknotes/capture` — every entry point goes straight into the capture
+ * screen, which starts listening immediately. There is no home screen and no button
+ * to press (Prompt.md phases 1 and 6).
+ */
 class MainActivity : ComponentActivity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     installSplashScreen()
     super.onCreate(savedInstanceState)
-    var data: Uri? = intent?.data
-    logd("onCreate intent data $data")
+    logd("onCreate intent data ${intent?.data}")
     setContent {
-      val vm: RecordingUiViewModel = viewModel(
-        viewModelStoreOwner
-        = this
-      )
-      if (data.toString() == "wristrecorder://wristrecorder/toggle-recording") {
-        LaunchedEffect(Unit) {
-          // only run once even on configuration change
-          data = null
-          vm.toggleRecording()
-        }
-      }
-      DisposableEffect(Unit) {
-        val listener = Consumer<Intent> {
-          logd("DisposableEffect listener intent $it")
-          if (it.data.toString() == "wristrecorder://wristrecorder/toggle-recording") {
-            vm.toggleRecording()
-          }
-        }
-        addOnNewIntentListener(listener)
-        onDispose { removeOnNewIntentListener(listener) }
-      }
-      WearApp()
-    }
-  }
-}
-
-@Composable
-fun WearApp() {
-  val navController = rememberSwipeDismissableNavController()
-
-  CompositionLocalProvider(LocalNavController provides navController) {
-    MaterialTheme {
-      SwipeDismissableNavHost(
-        navController = navController, startDestination = "home"
-      ) {
-        composable("home") {
-          HomeScreen(navigateRecordingDetail = { file ->
-            navController.navigate("recording_detail/$file")
-          })
-        }
-        composable("recording_detail/{file}") {
-          RecordingDetail(popBackStack = {
-            navController.popBackStack()
-          }, popHomeRecording = {
-            // https://stackoverflow.com/questions/75131781/how-to-refresh-the-content-of-the-fragments-with-the-navigation-component-when-r
-            navController.popBackStack(
-              route = "home",
-              inclusive = true,
-            )
-            navController.navigate("home")
-          })
-        }
+      MaterialTheme {
+        CaptureRoot()
       }
     }
   }

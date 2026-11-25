@@ -1,67 +1,75 @@
 package dev.tberghuis.voicememos.service
 
-import androidx.work.Data
-import androidx.work.ExistingWorkPolicy
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.WorkManager
 import com.google.android.gms.wearable.MessageEvent
-import com.google.android.gms.wearable.Wearable
+import com.google.android.gms.wearable.Node
 import com.google.android.gms.wearable.WearableListenerService
 import dev.tberghuis.voicememos.common.logd
+import dev.tberghuis.voicememos.note.NoteStore
+import dev.tberghuis.voicememos.note.WearSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.tasks.await
+import org.json.JSONObject
 
+/**
+ * Phone -> watch messages (text-only Quick Notes protocol):
+ *  /note-ack   payload = note id  -> remove from outbox, stop retries
+ *  /config     payload = recognition config JSON -> persist watch-side settings
+ *  /clear-notes                    -> wipe watch outbox (phone-side "delete local data")
+ */
 class SyncService : WearableListenerService() {
-  private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-  private val channelClient by lazy { Wearable.getChannelClient(applicationContext) }
-  private val messageClient by lazy { Wearable.getMessageClient(application) }
+
+  private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+  override fun onDestroy() {
+    scope.cancel()
+    super.onDestroy()
+  }
 
   override fun onMessageReceived(messageEvent: MessageEvent) {
     super.onMessageReceived(messageEvent)
-    logd("onMessageReceived messageEvent $messageEvent")
-    val phoneNodeId = messageEvent.data.toString(Charsets.UTF_8)
+    logd("SyncService onMessageReceived ${messageEvent.path}")
     when (messageEvent.path) {
-      "/upload-recordings" -> {
-        logd("/upload-recordings phoneNodeId $phoneNodeId")
-        uploadRecordingsZipWorker(phoneNodeId)
+      "/note-ack" -> {
+        val id = messageEvent.data.toString(Charsets.UTF_8).trim()
+        if (id.isNotEmpty()) {
+          NoteStore.getInstance(applicationContext).markDelivered(id)
+        }
       }
 
-      "/delete-all-watch" -> {
-        logd("/delete-all-watch")
-        deleteAllRecordings(phoneNodeId)
+      "/config" -> {
+        val json = runCatching { JSONObject(messageEvent.data.toString(Charsets.UTF_8)) }
+          .getOrNull() ?: return
+        val settings = WearSettings(applicationContext)
+        scope.launch {
+          val current = settings.current()
+          settings.update(
+            current.copy(
+              maxDurationSeconds = json
+                .optInt("maxDurationSeconds", current.maxDurationSeconds)
+                .coerceIn(3, 30),
+              preferOnDevice = json.optBoolean("preferOnDevice", current.preferOnDevice),
+              allowFallback = json.optBoolean("allowFallback", current.allowFallback),
+              stopOnEndOfSpeech = json.optBoolean("stopOnEndOfSpeech", current.stopOnEndOfSpeech),
+              language = json.optString("language", current.language),
+              hapticFeedback = json.optBoolean("hapticFeedback", current.hapticFeedback),
+            )
+          )
+        }
+      }
+
+      "/clear-notes" -> {
+        NoteStore.getInstance(applicationContext).clear()
       }
     }
   }
 
-  private fun uploadRecordingsZipWorker(phoneNodeId: String) {
-    val data = Data.Builder()
-      .putString("PHONE_NODE_ID", phoneNodeId)
-      .build()
-    val worker = OneTimeWorkRequestBuilder<UploadRecordingsWorker>()
-      .setInputData(data)
-      .build()
-
-    WorkManager.getInstance(application).enqueueUniqueWork(
-      "UPLOAD_RECORDINGS",
-      ExistingWorkPolicy.KEEP,
-      worker
-    )
-  }
-
-  private fun deleteAllRecordings(phoneNodeId: String) {
-    val path = applicationContext.filesDir
-    val files = path.listFiles() ?: return
-    files.forEach {
-      if (it.isFile && it.name.startsWith("wristrecorder_")) {
-        it.delete()
-      }
-    }
-    scope.launch {
-      val ba = "Delete complete".toByteArray(Charsets.UTF_8)
-      messageClient.sendMessage(phoneNodeId, "/snackbar", ba).await()
-    }
+  override fun onPeerConnected(peer: Node) {
+    super.onPeerConnected(peer)
+    logd("SyncService onPeerConnected ${peer.id}")
+    // Phone came back: flush anything queued.
+    NoteDeliveryWorker.enqueue(applicationContext, initialDelayMs = 1000)
   }
 }
