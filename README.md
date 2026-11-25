@@ -1,4 +1,23 @@
-# Wrist Recorder
+# Quick Notes (fork of Wrist Recorder)
+
+> **This branch (`feature/quick-notes`) is a modified fork of
+> [tberghuis/WristRecorder](https://github.com/tberghuis/WristRecorder) (MIT, © 2022 Thomas
+> Berghuis) that replaces audio recording with Pebble Index 01-style voice-to-text capture
+> for the Samsung Galaxy Watch6 Classic:** double-press Home → speak up to 15 s → the
+> recognized **text** (never audio) lands in the phone companion and your enabled
+> destinations (built-in notes / Telegram / Samsung Notes share).
+>
+> Start here: [docs/quick-notes-changes.md](docs/quick-notes-changes.md) ·
+> [docs/quick-notes-setup.md](docs/quick-notes-setup.md) ·
+> [docs/quick-notes-test-report.md](docs/quick-notes-test-report.md) ·
+> [Prompt.md](../Prompt.md)
+>
+> The original WristRecorder audio features below are **removed on this branch** and remain
+> available on the `master`/upstream history.
+
+---
+
+# Wrist Recorder (original)
 Wrist Recorder is an open source audio recording app for WearOS.
 
 Features:
