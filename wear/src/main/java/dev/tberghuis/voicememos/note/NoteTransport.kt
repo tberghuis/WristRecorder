@@ -17,15 +17,33 @@ object NoteTransport {
   const val PATH_NOTE = "/note"
   const val PATH_NOTE_ACK = "/note-ack"
 
-  suspend fun reachablePhoneNodeIds(context: Context): List<String> = try {
-    Wearable.getCapabilityClient(context)
-      .getCapability(CAPABILITY, CapabilityClient.FILTER_REACHABLE)
-      .await()
-      .nodes
-      .map { it.id } // FILTER_REACHABLE already excludes unreachable nodes; empty = phone offline
-  } catch (t: Throwable) {
-    logd("getCapability failed: $t")
-    emptyList()
+  /**
+   * Nodes to send /note to. Capability lookup first; if the capability cache has not
+   * synced yet (observed in the field: notes stuck in outbox), fall back to any
+   * connected node — sending text to a node without the companion is harmless, the
+   * message is dropped and the note stays queued until an ack arrives.
+   */
+  suspend fun reachablePhoneNodeIds(context: Context): List<String> {
+    try {
+      val viaCapability = Wearable.getCapabilityClient(context)
+        .getCapability(CAPABILITY, CapabilityClient.FILTER_REACHABLE)
+        .await()
+        .nodes
+        .map { it.id }
+      if (viaCapability.isNotEmpty()) return viaCapability
+      logd("capability '$CAPABILITY' empty — trying node fallback")
+    } catch (t: Throwable) {
+      logd("getCapability failed: $t — trying node fallback")
+    }
+    return try {
+      val localId = Wearable.getNodeClient(context).localNode.await().id
+      Wearable.getNodeClient(context).connectedNodes.await()
+        .map { it.id }
+        .filter { it != localId } // on the watch this excludes the watch itself
+    } catch (t: Throwable) {
+      logd("node fallback failed: $t")
+      emptyList()
+    }
   }
 
   /** Sends one note's JSON payload to the phone node. True = message accepted by Data Layer
