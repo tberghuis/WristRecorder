@@ -3,8 +3,9 @@
 Legend per Prompt.md §12: ✅ tested successfully · ❌ tested unsuccessfully ·
 🔲 not tested (hardware/credentials unavailable).
 
-No emulator was used for anything. Hardware-dependent items are explicitly 🔲 until the
-watch/phone are connected.
+No emulator was used for anything. The watch was connected 2026-11-30; items 1–4 of the
+hardware table were then tested on the real device. Remaining 🔲 items await reconnection,
+phone-side runs, or credentials.
 
 ## Build & static verification (this machine)
 
@@ -15,18 +16,28 @@ watch/phone are connected.
 | 3 | `:mobile:assembleDebug` builds | ✅ | `mobile/build/outputs/apk/debug/mobile-debug.apk` |
 | 4 | APK identity: package `dev.zraken.quicknotes(.debug)`, label "Quick Notes" | ✅ | `aapt dump badging` |
 | 5 | No audio code paths remain in either app | ✅ | `AudioController`, `MediaRecorder`, `AudioRecord`, `ChannelClient` receive, zip/WAV writers deleted; grep confirms zero references in `wear/src` + `mobile/src` |
-| 6 | SpeechRecognizer API usage matches platform (API 33–37 signature drift handled) | ✅ partial | compileSdk-37 stubs inspected (`javap`); RecognitionSupport callback handled via version-agnostic dynamic proxy. **Runtime behavior unverified** |
+| 6 | SpeechRecognizer API usage matches platform (API 33–37 signature drift handled) | ✅ | compileSdk-37 stubs inspected (`javap`); RecognitionSupport callback handled via version-agnostic dynamic proxy — **verified at runtime on API 36 device** (proxy received `onSupportResult` + one `onError(14)` from the framework's other overload shape) |
 
-## Hardware tests — all 🔲 (Galaxy Watch6 Classic and Samsung phone not connected at build time)
+## Hardware tests — Galaxy Watch6 Classic (SM-R965U, Android 16 / API 36 / Wear OS 6) — 2026-11-30
+
+Phase 0 diagnostic ran on the actual watch. Key findings:
+
+- `SpeechRecognizer.isRecognitionAvailable` = **true**; provider discovered:
+  `com.google.android.tts / GoogleTTSRecognitionService` (+ honeyboard remote-input).
+- `SpeechRecognizer.isOnDeviceRecognitionAvailable` = **false** → the dedicated on-device
+  API is NOT available on this watch. **Do not claim on-device support.**
+- `checkRecognitionSupport` (system path): `supportedOnDeviceLanguages` lists 14 locales;
+  `installedOnDeviceLanguages = [en-US]`; `onlineLanguages = []`; nothing pending.
+- `createSpeechRecognizer` initializes cleanly; live test succeeded (see #2/#3/#4 below).
 
 Per Prompt.md checklist:
 
 | # | Test | Result |
 |---|------|--------|
-| 1 | On-device recognition availability on Watch6 (`isOnDeviceRecognitionAvailable`) | 🔲 run §3 of quick-notes-setup.md; do not assume |
-| 2 | Standard system recognition availability | 🔲 (diagnostic 'system test') |
-| 3 | Actual watch microphone capture | 🔲 |
-| 4 | Transcription accuracy | 🔲 |
+| 1 | On-device recognition availability on Watch6 (`isOnDeviceRecognitionAvailable`) | ✅ tested — **returns false** (no dedicated on-device recognizer); system path has en-US offline language pack installed |
+| 2 | Standard system recognition availability | ✅ tested — true; live session succeeded |
+| 3 | Actual watch microphone capture | ✅ tested — `onBeginningOfSpeech` fired; RMS trace -2…+10 dB during speech |
+| 4 | Transcription accuracy | ✅ tested — final: "hello what is my name I am checking first thing in the morning" @ confidence 0.972, with live partials and natural end-of-speech |
 | 5 | 15-second timeout fires & session cancels cleanly | 🔲 |
 | 6 | Early stop on end-of-speech | 🔲 |
 | 7 | No audio files created on watch (`run-as … ls files/`) | 🔲 |

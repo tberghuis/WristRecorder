@@ -16,6 +16,8 @@ import android.speech.SpeechRecognizer
 import android.util.Log
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.View
+import android.view.WindowManager
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -23,6 +25,7 @@ import android.widget.TextView
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * Phase 0 diagnostic for Quick Notes (Prompt.md section 4).
@@ -42,6 +45,7 @@ import java.util.Locale
 class DiagnosticActivity : Activity() {
 
   private lateinit var output: TextView
+  private lateinit var overlay: TextView
   private val report = StringBuilder()
   private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -63,34 +67,64 @@ class DiagnosticActivity : Activity() {
       orientation = LinearLayout.HORIZONTAL
       gravity = Gravity.CENTER
     }
+    val buttonParams = {
+      LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+    }
     buttons.addView(Button(this).apply {
       text = "static"
       setOnClickListener { runStaticChecks() }
-    })
+    }, buttonParams())
     buttons.addView(Button(this).apply {
       text = "on-dev"
       setOnClickListener { startRecognitionTest(onDevice = true) }
-    })
+    }, buttonParams())
     buttons.addView(Button(this).apply {
       text = "system"
       setOnClickListener { startRecognitionTest(onDevice = false) }
-    })
+    }, buttonParams())
 
-    val root = LinearLayout(this).apply {
+    val column = LinearLayout(this).apply {
       orientation = LinearLayout.VERTICAL
     }
-    root.addView(
+    column.addView(
       ScrollView(this).apply { addView(output) },
       LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
     )
-    root.addView(
+    column.addView(
       buttons,
       LinearLayout.LayoutParams(
         LinearLayout.LayoutParams.MATCH_PARENT,
         LinearLayout.LayoutParams.WRAP_CONTENT
       )
     )
+
+    // Big, unmistakable countdown/status overlay — small log lines are easy to miss
+    // on a wrist, especially as the screen dims.
+    overlay = TextView(this).apply {
+      textSize = 44f
+      setTextColor(Color.WHITE)
+      gravity = Gravity.CENTER
+      setBackgroundColor(Color.argb(235, 0, 0, 0))
+      visibility = View.GONE
+    }
+
+    val root = android.widget.FrameLayout(this)
+    root.addView(
+      column,
+      android.widget.FrameLayout.LayoutParams(
+        android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+        android.widget.FrameLayout.LayoutParams.MATCH_PARENT
+      )
+    )
+    root.addView(
+      overlay,
+      android.widget.FrameLayout.LayoutParams(
+        android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+        android.widget.FrameLayout.LayoutParams.MATCH_PARENT
+      )
+    )
     setContentView(root)
+    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
     // Ask for mic up front; static checks do not need it.
     if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
@@ -341,7 +375,45 @@ class DiagnosticActivity : Activity() {
       line("$mode test: availability=$avail — skipping")
       return
     }
-    line(">>> $mode test started (speak now, max ${TEST_SECONDS}s)")
+    // 3-2-1 countdown (screen + haptic) so the speaker can start talking at t=0.
+    line(">>> $mode test: get ready — speak when the watch vibrates...")
+    var count = 3
+    val ticker = object : Runnable {
+      override fun run() {
+        if (count > 0) {
+          overlay.text = count.toString()
+          overlay.visibility = View.VISIBLE
+          line("  $count...")
+          vibrate(40)
+          count--
+          mainHandler.postDelayed(this, 900)
+        } else {
+          overlay.text = "SPEAK\nNOW"
+          vibrate(120)
+          runTestBody(onDevice, mode)
+          mainHandler.postDelayed(
+            { if (activeRecognizer != null) overlay.text = "LISTENING…" }, 1200
+          )
+        }
+      }
+    }
+    mainHandler.post(ticker)
+  }
+
+  private fun vibrate(ms: Long) {
+    try {
+      val v = getSystemService(VIBRATOR_SERVICE) as? android.os.Vibrator
+      @Suppress("DEPRECATION")
+      v?.vibrate(ms)
+    } catch (t: Throwable) {
+      Unit
+    }
+  }
+
+  private var lastRmsLog = 0L
+
+  private fun runTestBody(onDevice: Boolean, mode: String) {
+    line(">>> $mode test started (speak NOW, max ${TEST_SECONDS}s)")
 
     val recognizer = try {
       if (onDevice) createOnDevice(this) else SpeechRecognizer.createSpeechRecognizer(this)
@@ -360,7 +432,14 @@ class DiagnosticActivity : Activity() {
         line("$mode: speech started")
       }
 
-      override fun onRmsChanged(rmsdB: Float) = Unit
+      override fun onRmsChanged(rmsdB: Float) {
+        // Throttled mic level trace: distinguishes silence from engine no-match.
+        val now = System.currentTimeMillis()
+        if (now - lastRmsLog > 1000) {
+          lastRmsLog = now
+          line("$mode: rms=${rmsdB.roundToInt()}dB")
+        }
+      }
 
       override fun onBufferReceived(buffer: ByteArray?) {
         line("$mode: audio buffer ${buffer?.size ?: 0} bytes (transient in-memory only; nothing saved)")
@@ -422,6 +501,7 @@ class DiagnosticActivity : Activity() {
   }
 
   private fun cleanupRecognizer() {
+    if (::overlay.isInitialized) overlay.visibility = View.GONE
     timeoutRunnable?.let { mainHandler.removeCallbacks(it) }
     timeoutRunnable = null
     activeRecognizer?.let {
@@ -483,6 +563,6 @@ class DiagnosticActivity : Activity() {
   companion object {
     const val TAG = "QNDIAG"
     const val REQ_MIC = 42
-    const val TEST_SECONDS = 10L
+    const val TEST_SECONDS = 25L
   }
 }
