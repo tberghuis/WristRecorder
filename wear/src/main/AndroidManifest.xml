@@ -5,6 +5,7 @@
     <!-- Quick Notes: speech is recognized on the watch and only TEXT leaves the device.
          No storage permissions, no foreground microphone service, no playback. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <uses-feature android:name="android.hardware.type.watch" />
 
