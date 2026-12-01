@@ -1,36 +1,69 @@
-# Quick Notes (fork of Wrist Recorder)
+# Quick Notes
 
-> **This branch (`feature/quick-notes`) is a modified fork of
-> [tberghuis/WristRecorder](https://github.com/tberghuis/WristRecorder) (MIT, © 2022 Thomas
-> Berghuis) that replaces audio recording with Pebble Index 01-style voice-to-text capture
-> for the Samsung Galaxy Watch6 Classic:** double-press Home → speak up to 15 s → the
-> recognized **text** (never audio) lands in the phone companion and your enabled
-> destinations (built-in notes / Telegram / Samsung Notes share).
->
-> Start here: [docs/quick-notes-changes.md](docs/quick-notes-changes.md) ·
-> [docs/quick-notes-setup.md](docs/quick-notes-setup.md) ·
-> [docs/quick-notes-test-report.md](docs/quick-notes-test-report.md) ·
-> [Prompt.md](../Prompt.md)
->
-> The original WristRecorder audio features below are **removed on this branch** and remain
-> available on the `master`/upstream history.
+**Speak it. It's on your phone, in your Telegram topic, and waiting for your agent —
+before you've lowered your wrist.**
 
----
+Quick Notes is a voice-to-text capture app for Wear OS (developed against the Samsung
+Galaxy Watch6 Classic) with a companion Android app. Double-press the watch Home button,
+dictate for up to 15 seconds, and the *recognized text* — never an audio file — is
+delivered to your phone, stored locally with its capture timestamp, and fanned out to
+your enabled destinations.
 
-# Wrist Recorder (original)
-Wrist Recorder is an open source audio recording app for WearOS.
+The experience is modeled on the Pebble Index 01: a dedicated, frictionless "say it and
+forget it" capture loop on hardware you already wear.
 
-Features:
-* Record and playback audio.
-* "Record" and "End Recording" can be initiated with the physical watch button (STEM1).
-* Companion phone app to download recordings from watch.
+## How it works
 
-<a href='https://play.google.com/store/apps/details?id=dev.tberghuis.wristrecorder'><img alt='Get it on Google Play' src='https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png' width="200"/></a>
+```
+Watch (Wear OS)                          Phone (Android)
+┌─────────────────────┐    text-only    ┌──────────────────────────┐
+│ double-press Home   │   Data Layer    │ local notes DB (SQLite)  │
+│ → SpeechRecognizer  │ ─── /note ───▶  │ list · search · edit     │
+│   (on-device or the │ ◀── /note-ack ─ │ destinations:            │
+│    watch's built-in │                 │  · Telegram (topics)     │
+│    voice service)   │                 │  · Samsung Notes share   │
+│ 15 s max · early    │                 │ settings · retry · dedupe│
+│ stop · offline pack │                 └──────────────────────────┘
+└─────────────────────┘
+```
 
-## screenshots
-<img alt='screenshot home' src='https://github.com/tberghuis/WristRecorder/raw/master/assets/white-background-Screenshot_20221001_062314.png' width="200"/> <img alt='screenshot list' src='https://github.com/tberghuis/WristRecorder/raw/master/assets/white-background-Screenshot_20221001_062731.png' width="200"/> <img alt='screenshot detail' src='https://github.com/tberghuis/WristRecorder/raw/master/assets/white-background-Screenshot_20221001_062755.png' width="200"/>
+- **No audio is ever recorded to a file, stored, or transferred.** Recognition happens on
+  the watch; only text crosses to the phone.
+- On-device recognition is attempted first via the dedicated API; where unavailable
+  (e.g. Wear OS 6 on the Watch6 Classic), the watch's built-in voice service is used and
+  labeled **Built-in** — verified to transcribe with Wi-Fi, Bluetooth and LTE all off via
+  the installed offline language pack.
+- Notes queue durably on the watch until the phone acknowledges them; the phone
+  deduplicates by note id and retries destination delivery with backoff.
 
-<img alt='screenshot phone companion app' src='https://github.com/tberghuis/WristRecorder/raw/master/assets/mobile-screenshot.png' width="200"/>
+## Documentation
 
-## tech
-Compose, Navigation, Hilt, AudioRecord, AudioTrack
+| Document | Purpose |
+|---|---|
+| [docs/quick-notes-setup.md](docs/quick-notes-setup.md) | Build, install (ADB), watch/phone/Telegram configuration, double-press shortcut, OpenClaw bot-to-bot recipe |
+| [docs/quick-notes-changes.md](docs/quick-notes-changes.md) | What changed relative to the upstream project and why |
+| [docs/quick-notes-test-report.md](docs/quick-notes-test-report.md) | Real-hardware test matrix with honest verified/unverified status |
+| [docs/quick-notes-inspection.md](docs/quick-notes-inspection.md) | Architectural inspection of the starting codebase |
+
+## Build
+
+```bash
+./gradlew :wear:assembleDebug       # watch app      -> wear/build/outputs/apk/debug/
+./gradlew :mobile:assembleDebug     # phone app      -> mobile/build/outputs/apk/debug/
+./gradlew :diagnostic:assembleDebug # recognition diagnostic -> diagnostic/build/outputs/apk/debug/
+```
+
+Requires JDK 17 and an Android SDK with platform 37 (see setup doc).
+
+## Credits & license
+
+This project began as a fork of
+[WristRecorder](https://github.com/tberghuis/WristRecorder) by Thomas Berghuis — an
+open-source Wear OS *audio* recorder — and its development history, MIT license and
+copyright notice are preserved. **Quick Notes is now a substantially different
+application**: the audio recording, storage, playback and transfer pipeline was removed
+entirely and replaced with on-watch speech recognition, text-only sync, a local notes
+database and destination integrations. Feature questions about Quick Notes should not be
+directed to the upstream project.
+
+SPDX-License-Identifier: MIT — see [LICENSE](LICENSE).

@@ -32,3 +32,8 @@ local.properties
 /.idea/planningMode.xml
 
 /.kotlin/
+
+# secrets — never commit
+.env
+.env.*
+*.env

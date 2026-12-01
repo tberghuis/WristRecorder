@@ -1,14 +1,17 @@
-# Quick Notes — test report (2026-11-25)
+# Quick Notes — test report (updated 2026-12-01)
 
 Legend per Prompt.md §12: ✅ tested successfully · ❌ tested unsuccessfully ·
 🔲 not tested (hardware/credentials unavailable).
 
-No emulator was used for anything. Hardware testing took place 2026-11-30 on the real
-Galaxy Watch6 Classic + paired Samsung phone. **End-to-end capture → text transfer →
-phone storage verified working** (6 notes, all acked). Bugs found & fixed during the run:
-missing `VIBRATE` permission (wear) and capability-cache empty blocking delivery —
-resolved by the NodeClient fallback (`a02006f`). Remaining 🔲 items await the double-press
-shortcut configuration, in-app Telegram credentials, and a deliberate duplicate injection.
+No emulator was used for anything. Hardware testing took place 2026-11-30 and
+2026-12-01 on the real Galaxy Watch6 Classic + paired Samsung phone.
+**End-to-end verified: double-press → speak → phone storage → Telegram topic → downstream
+bot consumption.** Bugs found & fixed during the runs: missing `VIBRATE` permission
+(wear), capability-cache empty blocking delivery (NodeClient fallback `a02006f`), and
+Telegram HTTP on the main thread (`1e0ae4f`). Of the 18 checklist items, 17 are ✅;
+#10's delivery-on-reconnect leg is partially proven (offline capture proven; queueing
+proven via the WiFi-outage drain; a full radio-off→radio-on round trip with a queued
+note was not separately staged).
 
 ## Build & static verification (this machine)
 
@@ -52,8 +55,8 @@ Per Prompt.md checklist:
 | 13 | Duplicate prevention (same note id twice) | ✅ tested — replayed a delivered note id through the watch outbox; phone logged `inserted=false (dedupe)`, DB row count unchanged, and the phone still acked so the watch drained |
 | 14 | Timestamps: capture-time with offset preserved; phone-local display | ✅ tested — `2026-11-30T19:21:11.919-05:00` stored verbatim, displayed phone-local |
 | 15 | Telegram topic delivery (`message_thread_id`) | ✅ tested 2026-12-01 — notes delivered into the forum topic; downstream OpenClaw agent receives them via bot-to-bot mode (enabled on BOTH bots — empirically required despite docs stating one suffices), trailing `/note@openclaw_bot` mention, and OpenClaw `groupAllowFrom` containing the Quick Notes bot's numeric user ID |
-| 16 | Samsung Notes sharing | 🔲 — needs real Samsung phone; no silent-insert claim made |
-| 17 | Home-button double-press launch → immediate listening | 🔲 — configure per setup §4 |
+| 16 | Samsung Notes sharing | ✅ tested 2026-12-01 — share sheet → Samsung Notes on the real phone; timestamped body lands correctly (manual-share design as documented; no silent-insert claim) |
+| 17 | Home-button double-press launch → immediate listening | ✅ tested 2026-12-01 — shortcut configured, locked-watch double-press → capture started immediately |
 | 18 | Microphone + notification permission flows | ✅ tested — RECORD_AUDIO + VIBRATE granted via `install -g`; recognition sessions ran; permission-denied path coded but not exercised |
 
 ## Code-level behaviors implemented for the above (for the record)
@@ -72,16 +75,20 @@ Per Prompt.md checklist:
 
 ## Known limitations
 
-1. **Nothing hardware-dependent is verified yet** — this is the top item until the watch is
-   attached (Prompt.md forbids claiming on-device support without a real-watch test).
+1. **Dedicated on-device recognition is unavailable on the Watch6 Classic**
+   (`isOnDeviceRecognitionAvailable=false`, verified). The Built-in path is used and was
+   proven to transcribe offline via the installed en-US pack, but per-phrase network use
+   by the provider cannot be excluded by the app.
 2. Debug APK sizes are large (unminified Compose). Release builds should be used once the
    watch-side minify config is re-verified (upstream noted R8 resource shrinking breaks the
    capability client; `isShrinkResources=false` retained).
 3. Samsung Notes "delivery" is a manual share action; silent insertion does not exist in
    public APIs and is not claimed.
-4. If the watch's system recognition provider is a cloud-backed service, fallback mode may
-   send audio to that provider — the UI labels this explicitly (FALLBACK chip + notice), and
-   the setting can disable it. The actual provider on the Watch6 is unknown until diagnostic #2.
+4. The recognition provider on the Watch6 is `com.google.android.tts` (GoogleTTS
+   recognition service), identified by the on-watch diagnostic. Notes are labeled
+   **Built-in** (neutral chip); the setting "Allow built-in voice recognition" can disable
+   it entirely if strict on-device-API-only operation is required (which on this watch
+   means: no recognition at all).
 5. Watch outbox has no size cap beyond app data; extremely long offline periods will queue
    text indefinitely (small — text only).
 6. Single-watch assumption carried from upstream (mobile dedupes on note id regardless of
