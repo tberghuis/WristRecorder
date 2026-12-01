@@ -46,11 +46,13 @@ class DiagnosticActivity : Activity() {
 
   private lateinit var output: TextView
   private lateinit var overlay: TextView
+  private lateinit var scroll: ScrollView
   private val report = StringBuilder()
   private val mainHandler = Handler(Looper.getMainLooper())
 
   private var activeRecognizer: SpeechRecognizer? = null
   private var timeoutRunnable: Runnable? = null
+  private var gotResult = false
   private val timeFmt = SimpleDateFormat("HH:mm:ss", Locale.US)
 
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -86,8 +88,9 @@ class DiagnosticActivity : Activity() {
     val column = LinearLayout(this).apply {
       orientation = LinearLayout.VERTICAL
     }
+    scroll = ScrollView(this).apply { addView(output) }
     column.addView(
-      ScrollView(this).apply { addView(output) },
+      scroll,
       LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
     )
     column.addView(
@@ -413,6 +416,7 @@ class DiagnosticActivity : Activity() {
   private var lastRmsLog = 0L
 
   private fun runTestBody(onDevice: Boolean, mode: String) {
+    gotResult = false
     line(">>> $mode test started (speak NOW, max ${TEST_SECONDS}s)")
 
     val recognizer = try {
@@ -451,14 +455,18 @@ class DiagnosticActivity : Activity() {
 
       override fun onError(error: Int) {
         line("$mode: ERROR ${errorName(error)} (code $error)")
+        if (!gotResult) flash("✗ ${errorName(error).removePrefix("ERROR_")}")
         cleanupRecognizer()
       }
 
       override fun onResults(results: Bundle?) {
+        gotResult = true
         val list = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
         if (list.isNullOrEmpty()) {
           line("$mode: RESULTS empty")
+          flash("✗ EMPTY")
         } else {
+          flash("✓ GOT TEXT", 1200)
           line("$mode: RESULTS text='${list[0]}'")
           if (list.size > 1) line("$mode: alternatives: ${list.drop(1)}")
           val conf = results.getFloatArray(SpeechRecognizer.CONFIDENCE_SCORES)
@@ -550,7 +558,15 @@ class DiagnosticActivity : Activity() {
     runOnUiThread {
       output.append(s)
       output.append("\n")
+      scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
     }
+  }
+
+  /** Big transient center-screen message so test outcomes are visible without scrolling. */
+  private fun flash(text: String, ms: Long = 1800) {
+    overlay.text = text
+    overlay.visibility = View.VISIBLE
+    mainHandler.postDelayed({ overlay.visibility = View.GONE }, ms)
   }
 
   private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
