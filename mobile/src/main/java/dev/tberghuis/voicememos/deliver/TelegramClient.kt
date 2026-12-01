@@ -1,6 +1,8 @@
 package dev.tberghuis.voicememos.deliver
 
 import dev.tberghuis.voicememos.common.logd
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.BufferedReader
 import java.net.HttpURLConnection
@@ -24,18 +26,19 @@ object TelegramClient {
   }
 
   /** Verify connectivity + token + that the bot can see the chat (getChat). */
-  suspend fun test(botToken: String, chatId: String): TgResult {
-    val me = post(botToken, "getMe", body = null)
-    if (me is TgResult.Error) return TgResult.Error("bot token invalid: ${me.message}")
-    if (chatId.isBlank()) return TgResult.Ok // token works; no chat configured yet
-    val chat = post(botToken, "getChat", JSONObject().apply {
-      put("chat_id", normalizeChatId(chatId))
-    })
-    return when (chat) {
-      is TgResult.Ok -> TgResult.Ok
-      is TgResult.Error -> TgResult.Error("chat not reachable: ${chat.message}")
+  suspend fun test(botToken: String, chatId: String): TgResult =
+    withContext(Dispatchers.IO) {
+      val me = post(botToken, "getMe", body = null)
+      if (me is TgResult.Error) return@withContext TgResult.Error("bot token invalid: ${me.message}")
+      if (chatId.isBlank()) return@withContext TgResult.Ok // token works; no chat configured yet
+      val chat = post(botToken, "getChat", JSONObject().apply {
+        put("chat_id", normalizeChatId(chatId))
+      })
+      when (chat) {
+        is TgResult.Ok -> TgResult.Ok
+        is TgResult.Error -> TgResult.Error("chat not reachable: ${chat.message}")
+      }
     }
-  }
 
   /**
    * sendMessage with optional forum-topic thread id (message_thread_id) per Prompt.md 4B.
@@ -47,21 +50,20 @@ object TelegramClient {
     threadId: String,
     useMarkdown: Boolean,
     text: String,
-  ): TgResult {
-    require(botToken.isNotBlank() && chatId.isNotBlank()) { "telegram not configured" }
+  ): TgResult = withContext(Dispatchers.IO) {
+    if (botToken.isBlank() || chatId.isBlank())
+      return@withContext TgResult.Error("telegram not configured")
+    val tid: Long? = if (threadId.isBlank()) null else threadId.trim().toLongOrNull()
+    if (threadId.isNotBlank() && tid == null)
+      return@withContext TgResult.Error("topic/thread id is not a number")
     val body = JSONObject().apply {
       put("chat_id", normalizeChatId(chatId))
       put("text", text)
       if (useMarkdown) put("parse_mode", "Markdown")
-      if (threadId.isNotBlank()) {
-        val tid = threadId.trim().toLongOrNull()
-          ?: return TgResult.Error("topic/thread id is not a number")
-        put("message_thread_id", tid)
-      }
+      if (tid != null) put("message_thread_id", tid)
     }
     // text may contain personal note content — never log it.
-    val res = post(botToken, "sendMessage", body)
-    return res
+    return@withContext post(botToken, "sendMessage", body)
   }
 
   /** Accepts -1001234567890, "1234567890", or "@groupname"-style ids unchanged. */
