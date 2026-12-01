@@ -37,3 +37,9 @@ local.properties
 .env
 .env.*
 *.env
+
+# module build outputs (upstream had these tracked; untracked for this project)
+build/
+*/build/
+**/build/
+.gradle/
