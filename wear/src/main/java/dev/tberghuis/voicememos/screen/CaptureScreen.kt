@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -31,7 +32,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.wear.compose.material.CircularProgressIndicator
 import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.MaterialTheme
@@ -43,10 +43,15 @@ import dev.tberghuis.voicememos.viewmodels.CaptureVm
  * No record button, no navigation — swipe/back to close.
  */
 @Composable
-fun CaptureRoot() {
-  val vm: CaptureVm = viewModel()
+fun CaptureRoot(vm: CaptureVm) {
   val context = LocalContext.current
   val lifecycleOwner = LocalLifecycleOwner.current
+
+  // Exit button / 20 s idle timeout end here, so the next double-press is a true fresh
+  // launch that starts listening without a tap.
+  LaunchedEffect(vm.shouldFinish) {
+    if (vm.shouldFinish) (context as? android.app.Activity)?.finish()
+  }
 
   val permissionLauncher = rememberLauncherForActivityResult(
     ActivityResultContracts.RequestPermission()
@@ -60,7 +65,7 @@ fun CaptureRoot() {
     val observer = LifecycleEventObserver { _, event ->
       when (event) {
         Lifecycle.Event.ON_START -> {
-          if (hasMicPermission(context)) vm.startSession()
+          if (hasMicPermission(context)) vm.onForeground(hasPermission = true)
           else permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
         }
 
@@ -77,12 +82,13 @@ fun CaptureRoot() {
       .fillMaxSize()
       .background(MaterialTheme.colors.background)
       .clickable {
-        when {
-          !hasMicPermission(context) ->
-            permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        when (vm.ui) {
+          is CaptureVm.Ui.Listening, is CaptureVm.Ui.Finishing -> Unit // taps ignored mid-session
 
-          vm.ui is CaptureVm.Ui.Failed -> vm.startSession()
-          else -> Unit
+          else -> {
+            if (hasMicPermission(context)) vm.startSession()
+            else permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+          }
         }
       },
     contentAlignment = Alignment.Center,
@@ -153,10 +159,11 @@ fun CaptureRoot() {
             modifier = Modifier.padding(vertical = 4.dp),
           )
           Text(
-            "Saved — listening again…",
+            "Saved — tap for another note",
             style = MaterialTheme.typography.caption2,
             color = MaterialTheme.colors.onSurface.copy(alpha = 0.6f),
           )
+          ExitRow(vm)
         }
 
         is CaptureVm.Ui.Failed -> {
@@ -178,6 +185,7 @@ fun CaptureRoot() {
             style = MaterialTheme.typography.caption2,
             color = MaterialTheme.colors.onSurface.copy(alpha = 0.6f),
           )
+          ExitRow(vm)
         }
       }
     }
@@ -197,6 +205,19 @@ fun CaptureRoot() {
       }
     }
   }
+}
+
+@Composable
+private fun ExitRow(vm: CaptureVm) {
+  Text(
+    text = "✕ Exit",
+    style = MaterialTheme.typography.caption2,
+    color = MaterialTheme.colors.primaryVariant,
+    modifier = Modifier
+      .padding(top = 6.dp)
+      .clickable { vm.exit() }
+      .padding(horizontal = 10.dp, vertical = 4.dp),
+  )
 }
 
 @Composable

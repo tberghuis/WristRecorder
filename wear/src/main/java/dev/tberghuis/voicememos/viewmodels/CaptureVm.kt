@@ -53,6 +53,22 @@ class CaptureVm(application: Application) : AndroidViewModel(application),
   var pendingCount by mutableStateOf(0)
     private set
 
+  /** Auto-start only on a fresh launch (double-press / launcher / deep link). */
+  private var hasStartedOnce = false
+
+  /** Set when the screen should close (exit button or idle timeout). UI observes this. */
+  var shouldFinish by mutableStateOf(false)
+    private set
+
+  private var idleExitJob: Job? = null
+
+  /** A launch intent (including re-launch of a still-open app) means: start listening now. */
+  fun freshLaunch(hasPermission: Boolean) {
+    hasStartedOnce = false
+    shouldFinish = false
+    if (hasPermission && !engine.isSessionActive) startSession()
+  }
+
   private val settings = WearSettings(application)
   private val store = NoteStore.getInstance(application)
   private val engine = RecognitionEngine(application)
@@ -81,6 +97,9 @@ class CaptureVm(application: Application) : AndroidViewModel(application),
   /** Called by the UI when microphone permission is confirmed. */
   fun startSession() {
     if (engine.isSessionActive) return
+    hasStartedOnce = true
+    shouldFinish = false
+    idleExitJob?.cancel()
     partialText = ""
     modeNotice = null
     elapsedMs = 0
@@ -91,11 +110,18 @@ class CaptureVm(application: Application) : AndroidViewModel(application),
     engine.start(config, this)
   }
 
+  /** ON_START behavior: listen immediately on launch, but never auto-restart after a note. */
+  fun onForeground(hasPermission: Boolean) {
+    if (!hasPermission) return
+    if (!hasStartedOnce) startSession()
+  }
+
   fun stopAll() {
     engine.cancel()
     ticker?.cancel()
     ticker = null
-    ui = Ui.Idle
+    // Preserve Done/Failed content on screen-off; only an interrupted session resets to Idle.
+    if (ui == Ui.Listening || ui == Ui.Finishing) ui = Ui.Idle
   }
 
   override fun onModeSelected(mode: RecognitionMode, notice: String?) {
@@ -131,17 +157,30 @@ class CaptureVm(application: Application) : AndroidViewModel(application),
         NoteDeliveryWorker.enqueue(getApplication(), initialDelayMs = 0)
         ui = Ui.Done(text = outcome.text, queued = true)
         haptic(HAPTIC_SUCCESS)
-        // Auto-loop back to listening for the next note (double-press once, speak many).
-        viewModelScope.launch {
-          delay(DONE_HOLD_MS)
-          if (ui is Ui.Done) startSession()
-        }
+        // No auto-restart: next session = tap; clean exit = tap Exit or 20 s idle.
+        scheduleIdleExit()
       }
 
       is RecognitionEngine.Outcome.Failure -> {
         ui = Ui.Failed(outcome.reason)
         haptic(HAPTIC_FAIL)
+        scheduleIdleExit()
       }
+    }
+  }
+
+  /** Clean exit requested by the user (Exit button). */
+  fun exit() {
+    stopAll()
+    shouldFinish = true
+  }
+
+  private fun scheduleIdleExit() {
+    idleExitJob?.cancel()
+    idleExitJob = viewModelScope.launch {
+      delay(IDLE_EXIT_MS)
+      // Only if the user hasn't started another session meanwhile.
+      if (ui is Ui.Done || ui is Ui.Failed) shouldFinish = true
     }
   }
 
@@ -193,6 +232,8 @@ class CaptureVm(application: Application) : AndroidViewModel(application),
     private const val HAPTIC_TICK = 0
     private const val HAPTIC_SUCCESS = 1
     private const val HAPTIC_FAIL = 2
-    const val DONE_HOLD_MS = 2200L
+
+    /** Exit the app this long after a finished/failed note if the user does nothing. */
+    const val IDLE_EXIT_MS = 20_000L
   }
 }
