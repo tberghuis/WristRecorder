@@ -101,6 +101,28 @@ Manual deep-link test (equiv. to the shortcut):
 3. Settings → Recognition: on-device/fallback switches, language, max duration — pushed to
    the watch on change.
 
+## 5b. OpenClaw (or any bot) reading the notes — bot-to-bot recipe
+
+Verified working 2026-12-01. Four ingredients, all required:
+
+1. **BotFather mini app** (the "Open" button in the BotFather chat — NOT the classic
+   button menu): enable **Bot-to-Bot Communication Mode** on BOTH the Quick Notes bot and
+   the receiving bot (Telegram docs say one suffices; in practice both were needed).
+2. **App setting**: Settings → Telegram → "Bot-to-bot mention" = receiving bot's username.
+   Each posted note then ends with `/note@<username>` — the command mention is what makes
+   Telegram deliver the bot-authored message to the other bot.
+3. **Receiving bot's access list**: frameworks usually admit bot senders through the same
+   allowlist as humans. For OpenClaw: put the Quick Notes bot's numeric user ID (from
+   `getMe`) into `channels.telegram.groupAllowFrom` (or the group's `allowFrom`), then
+   `openclaw config validate && openclaw gateway restart`.
+4. **Mention requirement**: if the receiving bot's group config requires a mention
+   (OpenClaw default `requireMention: true`), make sure its mention detection counts
+   `@username` inside the command mention; otherwise add a plain `@<username>` to the
+   message or relax the policy for that group.
+
+Debugging: `openclaw logs --follow` — look for `telegram: bot-loop protection dropped
+message` (rate guard) or silence (access list / mention gate).
+
 ## 6. Quick smoke test after install
 
 ```bash

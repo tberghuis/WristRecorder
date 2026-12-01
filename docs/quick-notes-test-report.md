@@ -51,10 +51,10 @@ Per Prompt.md checklist:
 | 12 | Phone disconnect/reconnect, outbox drain, acks | ✅ tested — 6/6 notes acked (`remaining=0`); note stuck during WiFi outage and drained on return |
 | 13 | Duplicate prevention (same note id twice) | ✅ tested — replayed a delivered note id through the watch outbox; phone logged `inserted=false (dedupe)`, DB row count unchanged, and the phone still acked so the watch drained |
 | 14 | Timestamps: capture-time with offset preserved; phone-local display | ✅ tested — `2026-11-30T19:21:11.919-05:00` stored verbatim, displayed phone-local |
-| 15 | Telegram topic delivery (`message_thread_id`) | 🔲 — bot credentials not configured yet |
+| 15 | Telegram topic delivery (`message_thread_id`) | ✅ tested 2026-12-01 — notes delivered into the forum topic; downstream OpenClaw agent receives them via bot-to-bot mode (enabled on BOTH bots — empirically required despite docs stating one suffices), trailing `/note@openclaw_bot` mention, and OpenClaw `groupAllowFrom` containing the Quick Notes bot's numeric user ID |
 | 16 | Samsung Notes sharing | 🔲 — needs real Samsung phone; no silent-insert claim made |
 | 17 | Home-button double-press launch → immediate listening | 🔲 — configure per setup §4 |
-| 18 | Microphone + notification permission flows | 🔲 |
+| 18 | Microphone + notification permission flows | ✅ tested — RECORD_AUDIO + VIBRATE granted via `install -g`; recognition sessions ran; permission-denied path coded but not exercised |
 
 ## Code-level behaviors implemented for the above (for the record)
 

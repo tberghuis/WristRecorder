@@ -138,9 +138,12 @@ fun SettingsScreen(
         )
         Text(
           "When set, each posted note ends with a line like '/note@username'. Telegram's " +
-            "Bot-to-Bot Communication Mode (enable it in @BotFather for the receiving bot) " +
-            "then delivers the message to that bot, which normally cannot see other bots' " +
-            "messages. Leave empty to post plain notes.",
+            "Bot-to-Bot Communication Mode then delivers the message to that bot, which " +
+            "normally cannot see other bots' messages. Enable the mode in @BotFather's " +
+            "mini app (the 'Open' button) for BOTH bots — empirically required, even " +
+            "though Telegram's docs say one is enough. The receiving bot must also allow " +
+            "this bot's numeric user ID in its sender access list (for OpenClaw: " +
+            "channels.telegram.groupAllowFrom). Leave empty to post plain notes.",
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.outline,
         )
