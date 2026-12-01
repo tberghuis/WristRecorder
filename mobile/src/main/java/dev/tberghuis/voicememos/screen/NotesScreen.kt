@@ -210,7 +210,7 @@ private fun NoteCard(
           onClick = {},
           label = {
             Text(
-              if (note.mode == "on-device") "on-device" else "fallback",
+              dev.tberghuis.voicememos.note.RecognitionMode.labelFor(note.mode),
               style = MaterialTheme.typography.labelSmall,
             )
           },

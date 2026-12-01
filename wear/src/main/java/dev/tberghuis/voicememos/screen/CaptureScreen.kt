@@ -237,12 +237,13 @@ private fun ListeningHeader(vm: CaptureVm) {
 @Composable
 private fun ModeChip(vm: CaptureVm) {
   val mode = vm.mode ?: return
+  // Both modes are calm/neutral colors: the recognition mode is information, never an alarm.
   val (label, color) = when (mode) {
     dev.tberghuis.voicememos.note.RecognitionMode.ON_DEVICE ->
       "ON-DEVICE" to Color(0xFF80CBC4)
 
     dev.tberghuis.voicememos.note.RecognitionMode.SYSTEM_FALLBACK ->
-      "FALLBACK" to Color(0xFFFFD54F)
+      "BUILT-IN" to Color(0xFF90A4AE)
   }
   Text(
     text = label,

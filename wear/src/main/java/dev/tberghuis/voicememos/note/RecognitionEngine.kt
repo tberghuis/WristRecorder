@@ -88,9 +88,12 @@ class RecognitionEngine(private val context: Context) {
           finish(Outcome.Failure("No speech recognition service available"))
           return
         }
-        notice = if (config.allowFallback)
-          "On-device recognition unavailable — using system service (may use network)"
-        else null
+        if (!config.allowFallback) {
+          finish(Outcome.Failure("On-device recognition is unavailable on this watch and built-in recognition is turned off in settings"))
+          return
+        }
+        // Not a failure state: this watch's own voice service is the normal path.
+        // The "Built-in" chip communicates it; no warning text needed.
         RecognitionMode.SYSTEM_FALLBACK
       }
       systemOk -> RecognitionMode.SYSTEM_FALLBACK // preferOnDevice=false
@@ -98,11 +101,6 @@ class RecognitionEngine(private val context: Context) {
         finish(Outcome.Failure("No speech recognition service available"))
         return
       }
-    }
-
-    if (mode == RecognitionMode.SYSTEM_FALLBACK && !config.allowFallback) {
-      finish(Outcome.Failure("On-device recognition unavailable and fallback is disabled in settings"))
-      return
     }
 
     val created = try {
@@ -113,8 +111,8 @@ class RecognitionEngine(private val context: Context) {
     } catch (t: Throwable) {
       logd("create recognizer threw ${mode.name}: $t")
       if (mode == RecognitionMode.ON_DEVICE && config.allowFallback && systemOk) {
-        // Explicit, reported downgrade: on-device init failed -> system fallback.
-        notice = "On-device recognizer failed to start — switched to system service (may use network)"
+        // Explicit, reported switch: on-device init failed -> built-in voice service.
+        notice = "On-device recognizer could not start — using built-in voice recognition"
         try {
           SpeechRecognizer.createSpeechRecognizer(context)
         } catch (t2: Throwable) {

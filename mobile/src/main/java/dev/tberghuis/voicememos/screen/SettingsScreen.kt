@@ -63,11 +63,14 @@ fun SettingsScreen(
       RowSwitch("Prefer on-device recognition", s.preferOnDevice) {
         vm.setPreferOnDevice(it)
       }
-      RowSwitch("Allow fallback recognition", s.allowFallback) { vm.setAllowFallback(it) }
+      RowSwitch("Allow built-in voice recognition", s.allowFallback) { vm.setAllowFallback(it) }
       Text(
-        "Fallback uses the system recognition service, which may send audio to a network " +
-          "provider chosen by the system (not necessarily Google). Disable it to keep every " +
-          "note on the watch.",
+        "Built-in is the watch's own voice service — the normal recognition path on Galaxy " +
+          "watches. It uses the offline language pack installed on the watch when available " +
+          "(your Watch6 Classic was verified transcribing with Wi-Fi, Bluetooth and LTE all " +
+          "off), but it is not contractually guaranteed to stay offline on every phrase. " +
+          "Turn this off only if you want to allow strictly the on-device API (which must be " +
+          "supported by the watch).",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.outline,
       )
@@ -145,7 +148,9 @@ fun SettingsScreen(
         "• No audio is ever recorded to a file, stored, or transferred. Recognition happens on " +
           "the watch; only the resulting text crosses to the phone.\n" +
           "• On-device recognition sends nothing to any server.\n" +
-          "• Fallback recognition may use a network provider configured on the watch.\n" +
+          "• Built-in recognition runs on the watch's own voice service and uses the installed " +
+          "offline language pack when available; it may fall back to network processing for a " +
+          "phrase the local model cannot handle.\n" +
           "• Note text is kept in this app's private database and sent only to the destinations " +
           "you enable. Tokens are stored privately and never logged.",
         style = MaterialTheme.typography.bodySmall,

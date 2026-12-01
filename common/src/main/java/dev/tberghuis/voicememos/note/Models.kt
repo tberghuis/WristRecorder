@@ -6,14 +6,24 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
-/** How the note was transcribed. Reported to the user and carried in the transfer payload. */
-enum class RecognitionMode(val wire: String) {
-  ON_DEVICE("on-device"),
-  SYSTEM_FALLBACK("system-fallback");
+/**
+ * How the note was transcribed. Reported to the user and carried in the transfer payload.
+ *
+ * The wire value `system-fallback` is kept for protocol stability; the user-facing label
+ * is deliberately neutral: on devices without the dedicated on-device API (e.g. Galaxy
+ * Watch6 Classic on Wear OS 6), the watch's own voice service IS the normal, primary
+ * recognition path — it is not a failure state.
+ */
+enum class RecognitionMode(val wire: String, val label: String) {
+  ON_DEVICE("on-device", "On-device"),
+  SYSTEM_FALLBACK("system-fallback", "Built-in");
 
   companion object {
     fun fromWire(s: String?): RecognitionMode =
       entries.firstOrNull { it.wire == s } ?: SYSTEM_FALLBACK
+
+    /** Label for UI given the raw wire value stored with a note. */
+    fun labelFor(wire: String?): String = fromWire(wire).label
   }
 }
 
