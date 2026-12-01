@@ -72,6 +72,8 @@ class SettingsVm(application: Application) : AndroidViewModel(application) {
   fun setTelegramChatId(v: String) = mutate({ it.copy(telegramChatId = v.trim()) })
   fun setTelegramThreadId(v: String) = mutate({ it.copy(telegramThreadId = v.trim()) })
   fun setTelegramMarkdown(v: Boolean) = mutate({ it.copy(telegramUseMarkdown = v) })
+  fun setTelegramMentionBot(v: String) =
+    mutate({ it.copy(telegramMentionBot = v.trim().removePrefix("@")) })
 
   fun setSamsungEnabled(v: Boolean) = mutate({ it.copy(samsungEnabled = v) })
 

@@ -33,6 +33,10 @@ data class AppSettings(
   val telegramChatId: String = "",
   val telegramThreadId: String = "",
   val telegramUseMarkdown: Boolean = false,
+  /** Bot-to-bot mention: when set, notes are posted with a trailing `/note@<username>`
+   *  so a bot with Bot-to-Bot Communication Mode enabled (BotFather) receives them.
+   *  See https://core.telegram.org/api/bots/bot-to-bot */
+  val telegramMentionBot: String = "",
   val samsungEnabled: Boolean = false,
   // Recognition (mirrored to watch)
   val preferOnDevice: Boolean = true,
@@ -51,6 +55,7 @@ class MobileSettings(private val context: Context) {
   private val KEY_TG_CHAT = stringPreferencesKey("telegram_chat_id")
   private val KEY_TG_THREAD = stringPreferencesKey("telegram_thread_id")
   private val KEY_TG_MD = booleanPreferencesKey("telegram_markdown")
+  private val KEY_TG_MENTION = stringPreferencesKey("telegram_mention_bot")
   private val KEY_SAMSUNG_ENABLED = booleanPreferencesKey("samsung_enabled")
   private val KEY_PREFER_ON_DEVICE = booleanPreferencesKey("prefer_on_device")
   private val KEY_ALLOW_FALLBACK = booleanPreferencesKey("allow_fallback")
@@ -67,6 +72,7 @@ class MobileSettings(private val context: Context) {
       telegramChatId = p[KEY_TG_CHAT] ?: "",
       telegramThreadId = p[KEY_TG_THREAD] ?: "",
       telegramUseMarkdown = p[KEY_TG_MD] ?: false,
+      telegramMentionBot = p[KEY_TG_MENTION] ?: "",
       samsungEnabled = p[KEY_SAMSUNG_ENABLED] ?: false,
       preferOnDevice = p[KEY_PREFER_ON_DEVICE] ?: true,
       allowFallback = p[KEY_ALLOW_FALLBACK] ?: true,
@@ -88,6 +94,7 @@ class MobileSettings(private val context: Context) {
       p[KEY_TG_CHAT] = next.telegramChatId
       p[KEY_TG_THREAD] = next.telegramThreadId
       p[KEY_TG_MD] = next.telegramUseMarkdown
+      p[KEY_TG_MENTION] = next.telegramMentionBot
       p[KEY_SAMSUNG_ENABLED] = next.samsungEnabled
       p[KEY_PREFER_ON_DEVICE] = next.preferOnDevice
       p[KEY_ALLOW_FALLBACK] = next.allowFallback
@@ -105,6 +112,7 @@ class MobileSettings(private val context: Context) {
     telegramChatId = p[KEY_TG_CHAT] ?: "",
     telegramThreadId = p[KEY_TG_THREAD] ?: "",
     telegramUseMarkdown = p[KEY_TG_MD] ?: false,
+    telegramMentionBot = p[KEY_TG_MENTION] ?: "",
     samsungEnabled = p[KEY_SAMSUNG_ENABLED] ?: false,
     preferOnDevice = p[KEY_PREFER_ON_DEVICE] ?: true,
     allowFallback = p[KEY_ALLOW_FALLBACK] ?: true,

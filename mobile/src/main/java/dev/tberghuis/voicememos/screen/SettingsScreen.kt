@@ -128,6 +128,22 @@ fun SettingsScreen(
         RowSwitch("Markdown formatting", s.telegramUseMarkdown) {
           vm.setTelegramMarkdown(it)
         }
+        OutlinedTextField(
+          value = s.telegramMentionBot,
+          onValueChange = { vm.setTelegramMentionBot(it) },
+          label = { Text("Bot-to-bot mention — other bot's username (optional)") },
+          singleLine = true,
+          keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+          modifier = Modifier.fillMaxWidth(),
+        )
+        Text(
+          "When set, each posted note ends with a line like '/note@username'. Telegram's " +
+            "Bot-to-Bot Communication Mode (enable it in @BotFather for the receiving bot) " +
+            "then delivers the message to that bot, which normally cannot see other bots' " +
+            "messages. Leave empty to post plain notes.",
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.outline,
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
           Button(onClick = { vm.testTelegram { show(it) } }) { Text("Test connection") }
           TextButton(onClick = { vm.retryAllFailed() }) { Text("Retry failed") }

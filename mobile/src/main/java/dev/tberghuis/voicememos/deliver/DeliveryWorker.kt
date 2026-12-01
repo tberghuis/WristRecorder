@@ -41,7 +41,7 @@ class DeliveryWorker(context: Context, params: WorkerParameters) :
 
     var anyFailed = false
     for ((note, _) in awaiting) {
-      val msg = formatNote(note.text, note.capturedAtMillis)
+      val msg = formatNote(note.text, note.capturedAtMillis, settings.telegramMentionBot)
       val res = TelegramClient.sendMessage(
         botToken = settings.telegramBotToken,
         chatId = settings.telegramChatId,
@@ -72,9 +72,14 @@ class DeliveryWorker(context: Context, params: WorkerParameters) :
 
   private val stampFmt = SimpleDateFormat("MMMM d, yyyy — h:mm a", Locale.getDefault())
 
-  /** Example message from Prompt.md phase 4B. */
-  private fun formatNote(text: String, capturedAtMillis: Long): String =
-    "Quick Note\n${stampFmt.format(Date(capturedAtMillis))}\n\n$text"
+  /** Example message from Prompt.md phase 4B; optional trailing bot-to-bot command
+   *  mention so another bot (e.g. OpenClaw) receives the message — Telegram matches on
+   *  the message *containing* `/command@TargetBot`, so appending preserves note format. */
+  private fun formatNote(text: String, capturedAtMillis: Long, mentionBot: String): String {
+    val body = "Quick Note\n${stampFmt.format(Date(capturedAtMillis))}\n\n$text"
+    val mention = mentionBot.trim().removePrefix("@")
+    return if (mention.isBlank()) body else "$body\n\n/note@$mention"
+  }
 
   companion object {
     private const val UNIQUE = "QN_DELIVERY"
