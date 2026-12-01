@@ -49,7 +49,7 @@ Per Prompt.md checklist:
 | 10 | Offline capture (radios off) + delivery after reconnect | ✅ partially — offline *recognition* proven (airplane-mode diagnostic, 0.96 conf); offline *queueing → delivery-on-reconnect* not stress-tested (delivery worked whenever link was up; first send took ~18 s via WorkManager retry, then ~1 s) |
 | 11 | Fallback behavior + visible mode notice | ✅ tested — mode labeled SYSTEM_FALLBACK in payload and UI; honest (dedicated on-device API unavailable on this watch) |
 | 12 | Phone disconnect/reconnect, outbox drain, acks | ✅ tested — 6/6 notes acked (`remaining=0`); note stuck during WiFi outage and drained on return |
-| 13 | Duplicate prevention (same note id twice) | 🔲 not directly exercised (INSERT-dedupe code path only verified by inspection) |
+| 13 | Duplicate prevention (same note id twice) | ✅ tested — replayed a delivered note id through the watch outbox; phone logged `inserted=false (dedupe)`, DB row count unchanged, and the phone still acked so the watch drained |
 | 14 | Timestamps: capture-time with offset preserved; phone-local display | ✅ tested — `2026-11-30T19:21:11.919-05:00` stored verbatim, displayed phone-local |
 | 15 | Telegram topic delivery (`message_thread_id`) | 🔲 — bot credentials not configured yet |
 | 16 | Samsung Notes sharing | 🔲 — needs real Samsung phone; no silent-insert claim made |
