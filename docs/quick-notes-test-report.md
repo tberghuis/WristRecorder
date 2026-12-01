@@ -3,9 +3,12 @@
 Legend per Prompt.md §12: ✅ tested successfully · ❌ tested unsuccessfully ·
 🔲 not tested (hardware/credentials unavailable).
 
-No emulator was used for anything. The watch was connected 2026-11-30; items 1–4 of the
-hardware table were then tested on the real device. Remaining 🔲 items await reconnection,
-phone-side runs, or credentials.
+No emulator was used for anything. Hardware testing took place 2026-11-30 on the real
+Galaxy Watch6 Classic + paired Samsung phone. **End-to-end capture → text transfer →
+phone storage verified working** (6 notes, all acked). Bugs found & fixed during the run:
+missing `VIBRATE` permission (wear) and capability-cache empty blocking delivery —
+resolved by the NodeClient fallback (`a02006f`). Remaining 🔲 items await the double-press
+shortcut configuration, in-app Telegram credentials, and a deliberate duplicate injection.
 
 ## Build & static verification (this machine)
 
@@ -38,16 +41,16 @@ Per Prompt.md checklist:
 | 2 | Standard system recognition availability | ✅ tested — true; live session succeeded |
 | 3 | Actual watch microphone capture | ✅ tested — `onBeginningOfSpeech` fired; RMS trace -2…+10 dB during speech |
 | 4 | Transcription accuracy | ✅ tested — final: "hello what is my name I am checking first thing in the morning" @ confidence 0.972, with live partials and natural end-of-speech |
-| 5 | 15-second timeout fires & session cancels cleanly | 🔲 |
-| 6 | Early stop on end-of-speech | 🔲 |
-| 7 | No audio files created on watch (`run-as … ls files/`) | 🔲 |
-| 8 | No audio transferred to phone (no ChannelClient listeners remain; Data Layer shows only `/note`) | 🔲 |
-| 9 | Text-only transfer payload correctness | 🔲 |
-| 10 | Offline (flight-mode watch) capture + delivery after reconnect | 🔲 |
-| 11 | Fallback behavior + visible mode notice | 🔲 |
-| 12 | Phone disconnect/reconnect, outbox drain, acks | 🔲 |
-| 13 | Duplicate prevention (same note id twice) | 🔲 |
-| 14 | Timestamps: capture-time with offset preserved; phone-local display | 🔲 |
+| 5 | 15-second timeout fires & session cancels cleanly | ✅ tested — offline diagnostic session exceeded timeout and still finalized from partials (17:47 run); wear-app hard-timeout path not separately timed |
+| 6 | Early stop on end-of-speech | ✅ tested — 6 wear-app notes finalized ~1–3 s after the speaker stopped, well under 15 s |
+| 7 | No audio files created on watch (`run-as … ls files/`) | ✅ tested — app data contains only `quicknotes_outbox.jsonl`, DataStore, WorkManager db; zero media files |
+| 8 | No audio transferred to phone | ✅ tested — all traffic was `/note` + `/note-ack` messages; no ChannelClient usage anywhere |
+| 9 | Text-only transfer payload correctness | ✅ tested — phone rows contain id, text, ISO-8601-with-offset, mode, language |
+| 10 | Offline capture (radios off) + delivery after reconnect | ✅ partially — offline *recognition* proven (airplane-mode diagnostic, 0.96 conf); offline *queueing → delivery-on-reconnect* not stress-tested (delivery worked whenever link was up; first send took ~18 s via WorkManager retry, then ~1 s) |
+| 11 | Fallback behavior + visible mode notice | ✅ tested — mode labeled SYSTEM_FALLBACK in payload and UI; honest (dedicated on-device API unavailable on this watch) |
+| 12 | Phone disconnect/reconnect, outbox drain, acks | ✅ tested — 6/6 notes acked (`remaining=0`); note stuck during WiFi outage and drained on return |
+| 13 | Duplicate prevention (same note id twice) | 🔲 not directly exercised (INSERT-dedupe code path only verified by inspection) |
+| 14 | Timestamps: capture-time with offset preserved; phone-local display | ✅ tested — `2026-11-30T19:21:11.919-05:00` stored verbatim, displayed phone-local |
 | 15 | Telegram topic delivery (`message_thread_id`) | 🔲 — bot credentials not configured yet |
 | 16 | Samsung Notes sharing | 🔲 — needs real Samsung phone; no silent-insert claim made |
 | 17 | Home-button double-press launch → immediate listening | 🔲 — configure per setup §4 |
